@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sriram Chintalapudi — Creative Graphic Designer</title>
+  <meta name="description" content="An interactive portfolio of Sriram Chintalapudi’s art direction, graphic design, brand identities, illustration, motion and retail campaigns. Based in Hyderabad, India.">
+  <meta name="theme-color" content="#ededed">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="work/hues-of-happiness/grid.webp">
+  <link rel="preload" as="font" href="belleza.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script src="projects.js" defer></script>
+  <script src="site.js" defer></script>
+</head>
+<body class="in-reel">
+  <div class="intro" aria-hidden="true"><b>SRI<br>RAM</b></div>
+  <header class="mast">
+    <a href="#work" id="brand" aria-label="Sriram Chintalapudi, home">
+      <h1>SRIRAM<sup>©</sup></h1>
+      <span>Chintalapudi</span>
+      <small><span>+91</span><span>hyd, in</span><span>2026</span></small>
+    </a>
+    <div class="navigation">
+      <span class="menu-label">Menu</span>
+      <nav aria-label="Main">
+        <a href="#work" id="work-link" aria-current="page">Work</a>
+        <a href="#about">About</a>
+        <a href="#grid">Playground</a>
+        <button class="contact-trigger">Contact</button>
+      </nav>
+    </div>
+    <button id="audio" title="Turn sound on" aria-label="Gallery sounds" aria-pressed="false">Audio <strong>Off</strong><i></i></button>
+    <div class="timezone"><span>Working globally</span><br>HYD, <time id="clock"></time></div>
+    <button class="inquiries" title="Copy email address"><span>For inquiries</span><strong>sriramchintalapudi98@gmail.com</strong></button>
+    <button id="menu-toggle" aria-expanded="false">Menu</button>
+    <div role="status" id="notice"></div>
+  </header>
+  <main>
+    <section id="reel" aria-label="Selected work" aria-roledescription="carousel">
+      <div id="stage"><div id="track"></div></div>
+      <div class="project-meta">
+        <div class="job"><span>Role</span><strong id="role"></strong></div>
+        <div class="date"><span>Published</span><strong id="published"></strong></div>
+        <div class="output"><span>Format</span><strong id="format"></strong></div>
+      </div>
+      <div class="counter-block">
+        <span class="selected">Selected work</span>
+        <output id="counter" for="progress">01</output>
+        <span id="total">/25</span>
+        <input type="range" min="1" max="25" value="1" id="progress" aria-label="Choose project">
+      </div>
+      <div id="directory" aria-label="Project index"></div>
+      <div id="colors" aria-hidden="true"></div>
+      <h2 class="sr" aria-live="polite" id="current-title"></h2>
+      <button id="scroll" aria-label="Scroll to next project"><span>Scroll</span></button>
+      <button id="watch"><span>’25 showreel</span><i></i></button>
+    </section>
+    <section id="index-view" class="page" aria-labelledby="all-title" hidden>
+      <div class="section-head"><h2 id="all-title">Playground<sup id="amount"></sup></h2>
+        <p>Explore the full collection by discipline.</p>
+      </div>
+      <div id="filters" role="group" aria-label="Filter work by discipline"></div>
+      <div id="grid"></div>
+    </section>
+    <section id="bio" aria-label="About Sriram" hidden>
+      <div class="period" aria-hidden="true"><span>20</span><span>20</span></div>
+      <figure><img src="sriram.jpg" width="276" height="276" alt="Sriram Chintalapudi"></figure>
+      <div class="statement">
+        <h2>Sriram Chintalapudi<br>Creative graphic designer<br>Art director<br>Based in Hyderabad<br>MA in Design &amp; Visual Communications</h2>
+        <span>And</span>
+        <p>Designing brand identities, directing fashion shoots and creating retail campaigns for print and digital since 2020.</p>
+      </div>
+      <section class="career">
+        <h3>Experience</h3>
+        <p>ICP Solutions Limited<br><span>Art Director &amp; AI Prompt Engineer</span></p>
+        <p>EKSAQ India<br><span>Associate Graphic Designer</span></p>
+        <p>Freelance, London<br><span>Graphic Designer</span></p>
+        <p>E-Commerce Wala<br><span>Senior Graphic Designer / Team Lead</span></p>
+      </section>
+      <section class="study">
+        <h3>Education</h3>
+        <p>University for the Creative Arts, UK<br><span>MA, Design &amp; Visual Communications</span></p>
+        <p>IACG Multimedia College<br><span>Bachelor of Multimedia</span></p>
+        <a class="text-link" href="Sriram-Chintalapudi-Resume.pdf" target="_blank" rel="noopener">View résumé</a>
+      </section>
+      <section class="skills">
+        <h3>Capabilities</h3>
+        <p>Art direction<br>Graphic design<br>Brand identity<br>Retail campaigns<br>Catalog design<br>Generative AI<br>UI design</p>
+        <button class="text-link contact-trigger">Get in touch</button>
+      </section>
+      <section class="clients">
+        <h3>Client work</h3>
+        <p>Especially Yours<br>Label Shopper<br>Peter Harris</p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="contact-panel" aria-labelledby="contact-title">
+    <section class="note-card">
+      <h2 id="contact-title">Come say hi</h2>
+      <div class="note-grid">
+        <div class="mail"><span>Drop me a line</span><a href="mailto:sriramchintalapudi98@gmail.com" id="email">sriramchintalapudi98@gmail.com</a></div>
+        <div><span>Design work</span><a href="https://www.behance.net/sriramchin60a9" target="_blank" rel="noopener">Behance</a></div>
+        <div><span>Connect</span><a href="https://www.linkedin.com/in/sriram-chintalapudi-268948207/" target="_blank" rel="noopener">LinkedIn</a></div>
+        <div><span>Experience</span><a href="Sriram-Chintalapudi-Resume.pdf" target="_blank" rel="noopener">View résumé</a></div>
+        <button class="dismiss">Close <svg viewBox="0 0 22 22"><path d="m4 4 14 14M18 4 4 18"/></svg></button>
+      </div>
+    </section>
+    <section class="calling-card">
+      <h3>Sriram Chintalapudi</h3>
+      <p>Creative Graphic Designer<br>Hyderabad, India</p>
+      <p>Open to full-time roles<br>and freelance projects</p>
+      <img src="sriram.jpg" width="100" height="100" alt="">
+    </section>
+  </dialog>
+  <dialog id="showreel" aria-label="Advertising showreel">
+    <div class="film-bar"><button class="dismiss">Close <svg viewBox="0 0 22 22"><path d="m4 4 14 14M18 4 4 18"/></svg></button><span>Advertising films</span></div>
+    <video controls playsinline preload="none"></video>
+    <div class="film-bar"><button id="prev-film">Previous</button><span id="film-no"></span><button id="next-film">Next</button></div>
+  </dialog>
+
+
+  <dialog id="detail" aria-labelledby="name">
+    <div class="project-bar"><button class="dismiss" id="close"><svg viewBox="0 0 22 22"><path d="m4 4 14 14M18 4 4 18"/></svg>Close</button>
+      <div class="pager"><button id="back-project">Previous</button><span id="slide-number"></span><button id="next-project">Next</button></div>
+    </div>
+    <div class="spread">
+      <div class="details">
+        <div id="palette" aria-hidden="true"></div>
+        <h2 id="name" tabindex="-1"></h2>
+        <p id="category"></p>
+        <p id="story"></p>
+        <a id="source" class="text-link" href="https://www.behance.net/sriramchin60a9" target="_blank" rel="noopener">View on Behance</a>
+      </div>
+      <div><div id="gallery"></div><button class="continue" id="continue"><span>Next project</span><strong></strong></button></div>
+    </div>
+  </dialog>
+  <dialog id="lightbox" aria-label="Expanded artwork">
+    <div class="viewer"><button class="dismiss" id="exit-light"><svg viewBox="0 0 22 22"><path d="m4 4 14 14M18 4 4 18"/></svg>Close</button><span id="image-number"></span><div><button id="zoom">Zoom in</button><button id="prev-art">Previous</button><button id="next-art">Next</button></div></div>
+    <div class="canvas"><img id="art" alt=""></div>
+  </dialog>
+  <noscript>Please enable JavaScript to browse this gallery, or <a href="https://www.behance.net/sriramchin60a9">visit my Behance portfolio.</a></noscript>
+</body>
+</html>
