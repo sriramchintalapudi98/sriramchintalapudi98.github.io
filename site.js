@@ -82,7 +82,7 @@ const prints = projects.map((p,i)=>{
   node.dataset.index=i;
   node.dataset.slug=p.slug;
   node.tabIndex=-1;
-  node.setAttribute('aria-label','Select '+p.title);
+  node.setAttribute('aria-label','Select '+p.title+(p.campaign?' web campaigns':''));
   face.append(img);
   node.append(face);
   track.append(node);
@@ -101,7 +101,7 @@ function select(i) {
   if (prior>=0) {
     prints[prior].classList.remove('active');
     prints[prior].tabIndex=-1;
-    prints[prior].setAttribute('aria-label','Select '+projects[prior].title);
+    prints[prior].setAttribute('aria-label','Select '+projects[prior].title+(projects[prior].campaign?' web campaigns':''));
     entries[prior].classList.remove('active');
     entries[prior].tabIndex=-1;
     if(!detail.open && !reel.hidden) tick();
@@ -110,12 +110,13 @@ function select(i) {
   const p=projects[i];
   prints[i].tabIndex=0;
   prints[i].classList.add('active');
-  prints[i].setAttribute('aria-label','Open '+p.title);
+  prints[i].setAttribute('aria-label','Open '+p.title+(p.campaign?' web campaigns':''));
   entries[i].classList.add('active');
   entries[i].tabIndex=0;
   if(prior>=0 && document.activeElement===prints[prior]) prints[i].focus({preventScroll:true});
   if(prior>=0 && document.activeElement===entries[prior]) entries[i].focus({preventScroll:true});
   $('#role').textContent=p.role;
+  $('.project-meta .date span').textContent=p.campaign?'Year':'Published';
   $('#published').textContent=p.published;
   $('#format').textContent=p.format;
   $('#current-title').textContent=p.title+', '+p.discipline+', '+p.year;
@@ -290,17 +291,33 @@ function renderGrid() {
     link.href = '#project/'+p.slug;
     link.dataset.index = i;
     const holder = el('div');
-    holder.append(imageFor(p,'',true));
+    if (group==='Web campaigns' && p.campaign) {
+      const keys = p.campaign.brand==='ey' ? ['sunday-mobile','crowning-mobile'] : ['outerwear','women'];
+      for (const key of keys) {
+        const img = new Image();
+        img.alt = '';
+        img.src = p.campaign.assets[key].src;
+        const frame = el('span');
+        frame.append(img);
+        holder.append(frame);
+      }
+    } else holder.append(imageFor(p,'',true));
     link.append(holder,el('h3','',p.title),el('p','',p.discipline + ' · ' + p.year));
     nodes.push(link);
   });
+  $('#grid').classList.toggle('campaign-pair',group==='Web campaigns');
   $('#grid').replaceChildren(...nodes);
   $('#amount').textContent = nodes.length;
   for (const b of $('#filters').children) b.setAttribute('aria-pressed',String(b.textContent===group));
 }
 for (const filter of new Set(['All',...projects.flatMap(p=>p.groups)])) {
   const button = el('button','',filter);
-  button.onclick = () => {group=filter;renderGrid()};
+  button.onclick = () => {
+    group=filter;
+    if(group==='Web campaigns'||location.hash==='#web-campaigns')
+      history.replaceState(null,'',group==='Web campaigns'?'#web-campaigns':'#grid');
+    renderGrid();
+  };
   $('#filters').append(button);
 }
 
@@ -322,16 +339,20 @@ function showProject(i) {
   const p = projects[i];
   current = i;
   if (!detail.open) {
-    returnPage = page === 'grid' ? 'grid' : 'work';
+    returnPage = page;
     returnScroll = scrollY;
     detail.showModal();
   }
   if (lightbox.open) lightbox.close();
-  document.title = p.title + ' — Sriram Chintalapudi';
+  document.title = (p.campaign ? p.originalTitle : p.title) + ' — Sriram Chintalapudi';
   $('#name').textContent = p.title;
   $('#story').textContent = p.description;
   $('#category').textContent = p.discipline + ' · ' + p.year;
   $('#source').href = p.url;
+  $('#source').textContent = p.campaign ? 'Visit website ↗' : 'View on Behance';
+  detail.classList.toggle('retail', !!p.campaign);
+  if (p.campaign) detail.dataset.brand = p.campaign.brand;
+  else delete detail.dataset.brand;
   $('#slide-number').textContent = digits(i+1) + ' / ' + digits(total);
   $('#palette').replaceChildren(...p.palette.map(colour=>{
     const swatch = el('i');
@@ -341,7 +362,7 @@ function showProject(i) {
   $('#continue strong').textContent = projects[projectStep(1)].title;
   const gallery = $('#gallery');
   gallery.replaceChildren();
-  const figures = p.images.map(([path,w,h],j)=>{
+  const figures = p.campaign ? [] : p.images.map(([path,w,h],j)=>{
     const button = el('button');
     button.style.maxWidth = Math.min(w*1.12, h>w*1.12?820:1600) + 'px';
     button.setAttribute('aria-label','Enlarge ' + p.title + ' image ' + (j+1));
@@ -372,7 +393,8 @@ function showProject(i) {
     }
     return player;
   });
-  if (p.slug==='environments') figures.forEach((image,j)=>gallery.append(image,players[j]));
+  if (p.campaign) renderCampaign(p,gallery,showArtwork);
+  else if (p.slug==='environments') figures.forEach((image,j)=>gallery.append(image,players[j]));
   else if (p.slug==='digital-art') gallery.append(...figures,...players);
   else gallery.append(...players,...figures);
   detail.scrollTop = 0;
@@ -402,7 +424,7 @@ function showArtwork(index) {
   artIndex = wrap(index,p.images.length);
   const [path,w] = p.images[artIndex];
   const img = $('#art');
-  img.alt = p.title + ' — image ' + (artIndex+1);
+  img.alt = p.campaign?.alts[artIndex] || p.title + ' — image ' + (artIndex+1);
   img.src = path;
   img.style.setProperty('--width',Math.max(w,innerWidth*1.4)+'px');
   $('#image-number').textContent = (artIndex+1)+' / '+p.images.length;
@@ -481,7 +503,10 @@ function route(e){
     detail.close();
     $('#gallery').replaceChildren();
   }
-  page=Object.hasOwn(pages,hash)?hash:'work';
+  const isCampaignGrid=hash==='web-campaigns';
+  page=isCampaignGrid?'grid':Object.hasOwn(pages,hash)?hash:'work';
+  if(isCampaignGrid && group!=='Web campaigns'){group='Web campaigns';renderGrid()}
+  else if(hash==='grid' && group==='Web campaigns'){group='All';renderGrid()}
   document.body.dataset.page=page;
   document.body.classList.toggle('in-reel',page==='work');
   for(const [key,node] of Object.entries(pages))node.hidden=key!==page;
