@@ -64,22 +64,6 @@ const tones = Array.from({length:3},()=>{
   $('#colors').append(tile);
   return tile;
 });
-const intro = $('.intro');
-let animating = !location.hash && !reduced.matches && !sessionSeen();
-function sessionSeen() {
-  try {
-    const value = sessionStorage.getItem('sriram-open');
-    sessionStorage.setItem('sriram-open','1');
-    return value;
-  } catch {return false}
-}
-if (animating) {
-  intro.classList.add('play');
-  const skip = ()=>{intro.remove();animating=false;};
-  intro.addEventListener('animationend',e=>{if (e.target===intro) skip()});
-  for (const event of ['pointerdown','keydown','wheel']) window.addEventListener(event,skip,{once:true,passive:true});
-} else intro.remove();
-
 progress.max = total;
 $('#total').textContent = '/' + digits(total);
 const entries = projects.map((p,i)=>{

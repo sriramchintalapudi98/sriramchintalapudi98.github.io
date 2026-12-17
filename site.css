@@ -29,13 +29,6 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.65}
 .text-link,.contact-foot a{text-decoration:underline;text-underline-offset:3px;font-weight:640}
 .text-link:hover,.pager button:hover,.dismiss:hover,.viewer button:hover{color:var(--accent)}
 @keyframes enter{from{opacity:.15;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-/* Brief curtain and wordmark on the first visit */
-.intro{position:fixed;inset:0;background:#fff;display:none;place-items:center;z-index:9999;pointer-events:none}
-.intro.play{display:grid;animation:wipe 1.65s cubic-bezier(.83,0,.17,1) both}
-.intro::after{content:"";position:absolute;inset:0;background:#141414;animation:push .78s cubic-bezier(.7,0,.24,1) both}
-.intro b{font-family:var(--display);text-align:center;line-height:.78;font-weight:400;font-size:min(31svh,39vw);color:#ff4949;letter-spacing:-.064em;-webkit-text-stroke:.013em}
-@keyframes push{to{transform:translateX(100%)}}
-@keyframes wipe{0%,61%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
 /* Fixed perimeter */
 .mast,#reel,#bio,#contact-panel{font-size:var(--small);font-weight:610;letter-spacing:-.038em;line-height:1.09}
 .mast>*{position:fixed;z-index:24;top:var(--edge)}
@@ -344,7 +337,6 @@ dialog[open] {animation:enter .28s ease-out}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .intro{display:none!important}
   .paper,.paper img{transform:none!important}
 }
 
