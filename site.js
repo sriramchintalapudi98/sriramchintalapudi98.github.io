@@ -58,6 +58,15 @@ const lerp = (a,b,t) => a+(b-a)*t;
 const ease = t => t*t*(3-2*t);
 const narrow = matchMedia('(max-width: 850px)');
 const mobile = ()=>narrow.matches && innerHeight > 490;
+// The wordmark is rotated, so its width determines how far down it reaches.
+// The full-screen mobile menu is independent of the sticky Playground header.
+const mast=$('.mast'), identity=$('.identity'), navigation=$('.navigation');
+const headerObserver=new ResizeObserver(()=>{
+  const height=Math.max(identity.offsetWidth,narrow.matches?0:navigation.offsetHeight);
+  mast.style.setProperty('--mast-content',height+'px');
+});
+headerObserver.observe(identity);
+headerObserver.observe(navigation);
 const index = $('#directory'), digit = $('#counter');
 const tones = Array.from({length:3},()=>{
   const tile=el('i');
@@ -88,11 +97,37 @@ const prints = projects.map((p,i)=>{
   track.append(node);
   return node;
 });
-function focusChange(node){
-  if (reduced.matches || detail.open || reel.hidden) return;
-  node.getAnimations().forEach(a=>a.cancel());
-  node.animate([{opacity:.1,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],
-    {duration:460,easing:'cubic-bezier(.18,.7,.2,1)'});
+// Drive the captions, counter and colour chips with the same fractional
+// position as the artwork. Reversing a drag reverses the transition too.
+const fields = [
+  [$('#role'), p=>p.role],
+  [$('.project-meta .date span'), p=>p.campaign?'Year':'Published'],
+  [$('#published'), p=>p.published],
+  [$('#format'), p=>p.format]
+];
+const swatches = projects.map(p=>p.palette.map(hex=>
+  hex.slice(1).match(/../g).map(channel=>parseInt(channel,16))
+));
+let lastCaptionPosition;
+function moveCaptions(){
+  const pos = reduced.matches ? Math.round(position) : position;
+  if(pos===lastCaptionPosition) return;
+  lastCaptionPosition=pos;
+  const base=Math.floor(pos), from=wrap(base), to=wrap(base+1);
+  const fraction=pos-base, distance=Math.round(pos)-pos;
+  const opacity=ease(Math.min(1,(.5-Math.abs(distance))/.4));
+  for (const [node,read] of fields) {
+    const changes=read(projects[from])!==read(projects[to]);
+    node.style.opacity=changes?opacity:1;
+    node.style.transform=changes && distance?'translateY('+(distance*14)+'px)':'';
+  }
+  digit.style.opacity=opacity;
+  digit.style.transform=distance?'translateY('+(distance*.23)+'em)':'';
+  const blend=ease(fraction);
+  tones.forEach((tone,j)=>{
+    const rgb=swatches[from][j].map((v,k)=>Math.round(lerp(v,swatches[to][j][k],blend)));
+    tone.style.backgroundColor='rgb('+rgb.join(',')+')';
+  });
 }
 
 function select(i) {
@@ -115,21 +150,11 @@ function select(i) {
   entries[i].tabIndex=0;
   if(prior>=0 && document.activeElement===prints[prior]) prints[i].focus({preventScroll:true});
   if(prior>=0 && document.activeElement===entries[prior]) entries[i].focus({preventScroll:true});
-  $('#role').textContent=p.role;
-  $('.project-meta .date span').textContent=p.campaign?'Year':'Published';
-  $('#published').textContent=p.published;
-  $('#format').textContent=p.format;
+  for (const [node,read] of fields) node.textContent=read(p);
   $('#current-title').textContent=p.title+', '+p.discipline+', '+p.year;
   digit.textContent=digits(i+1);
   progress.value=i+1;
   progress.setAttribute('aria-valuetext',(i+1)+' of '+total+', '+p.title);
-  tones.forEach((tone,j)=>{tone.style.background=p.palette[j]});
-  if(prior>=0){
-    focusChange($('.project-meta'));
-    focusChange(digit);
-    focusChange($('#colors'));
-    if(mobile()) focusChange(index);
-  }
 }
 
 // Poses are expressed as affine transforms of a single uncut print.
@@ -138,10 +163,11 @@ let tiltX=0,tiltY=0,aimX=0,aimY=0,tiltFrame;
 let screen={width:innerWidth,height:innerHeight};
 function draw(){
   const focus=wrap(Math.round(position));
-  if (reel.hidden) { select(focus); return; }
+  if (reel.hidden) { select(focus); moveCaptions(); return; }
   const phone=mobile(), w=screen.width,h=screen.height;
   const unit=phone ? Math.min(w*1.57,h*.81) : Math.min(h,w*.61);
   const stepY=phone ? 0 : Math.max(130,Math.min(.25*h,.257*w));
+  const captionRange=h<680 ? .16 : .21;
   const extraHeight = phone ? 0 : Math.max(0,h-unit);
   const turn = Math.max(-1,Math.min(1,target-position));
   const motion = reduced.matches ? 0:1;
@@ -163,14 +189,21 @@ function draw(){
       node.style.zIndex=1000-Math.round(abs*50);
     }
     const title=entries[i];
-    const shown=phone?i===focus:abs<3.4;
+    const shown=phone ? i===focus : abs<3.4;
     title.style.visibility=shown?'visible':'hidden';
     if(shown){
-      title.style.transform='translate3d(-50%,calc(-50% + '+(stepY*d).toFixed(2)+'px),0)';
-      title.style.opacity=phone?1:Math.max(.055,1-.77*ease(Math.min(abs,1))-.116*Math.max(abs-1,0));
+      // On phones the next print passes through the caption area.
+      // Fade the type clear of the print before it crosses that space.
+      const offsetY=phone ? motion*24*d : stepY*d;
+      title.style.transform='translate3d(-50%,calc(-50% + '+offsetY.toFixed(2)+'px),0)';
+      const alpha=phone ? 1-motion*ease(Math.min(1,abs/captionRange))
+                        : Math.max(.055,1-.77*ease(Math.min(abs,1))-.116*Math.max(abs-1,0));
+      title.style.opacity=alpha;
+      title.style.pointerEvents=phone && alpha<.25?'none':'';
     }
   });
   select(focus);
+  moveCaptions();
 }
 function parallax(){
   tiltX=lerp(tiltX,aimX,.11);
@@ -194,12 +227,23 @@ function measure(){
 }
 new ResizeObserver(measure).observe(reel);
 window.addEventListener('resize',measure);
+let velocity=0;
 function animate(now){
   const dt=lastTime ? Math.min(48,now-lastTime) : 16;
   lastTime=now;
-  position=lerp(position,target,1-Math.exp(-dt/(gesture?.moved ? 44 : 118)));
-  const moving=Math.abs(target-position)>.0006 && !reduced.matches;
-  if(!moving)position=target;
+  if(gesture?.moved){
+    position=lerp(position,target,1-Math.exp(-dt/44));
+    velocity=0;
+  }else{
+    // Critical damping gives the type and artwork a gentle start together.
+    // Keep the current velocity when another wheel or key event arrives.
+    const time=88, decay=Math.exp(-dt/time);
+    const gap=position-target, change=(velocity+gap/time)*dt;
+    position=target+(gap+change)*decay;
+    velocity=(velocity-change/time)*decay;
+  }
+  const moving=(Math.abs(target-position)>.0006 || Math.abs(velocity)>.00001) && !reduced.matches;
+  if(!moving){position=target;velocity=0}
   draw();
   if(moving) frame=requestAnimationFrame(animate);
   else {frame=null;lastTime=0;stage.classList.remove('moving')}
@@ -211,6 +255,7 @@ function seek(value,immediate=false){
     frame=null;
     lastTime=0;
     position=value;
+    velocity=0;
     stage.classList.remove('moving');
     draw();
   } else if(!frame){
@@ -335,8 +380,10 @@ function advance(direction) {
   showProject(i);
 }
 
+let spreadTransition;
 function showProject(i) {
   const p = projects[i];
+  const changing = detail.open && i!==current;
   current = i;
   if (!detail.open) {
     returnPage = page;
@@ -398,6 +445,13 @@ function showProject(i) {
   else if (p.slug==='digital-art') gallery.append(...figures,...players);
   else gallery.append(...players,...figures);
   detail.scrollTop = 0;
+  spreadTransition?.cancel();
+  if(changing && !reduced.matches){
+    spreadTransition=detail.querySelector('.spread').animate(
+      [{opacity:.12,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:280,easing:'cubic-bezier(.2,.72,.25,1)'}
+    );
+  }
   $('#name').focus({preventScroll:true});
   goTo(i,true);
 }
